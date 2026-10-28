@@ -290,9 +290,9 @@ coef(lm(bwght ~ faminc, data = bwght))["faminc"]*15
 # ceosal1 (salary = CEO salary in thousands of dollars, roe = return on equity). Regress salary on roe. Find (a) the explained sum of squares SSE and (b) the percentage of the variation in salary explained by roe.
 data("ceosal1")
 reg2 = lm(salary ~ roe, data = ceosal1)
-SSR = sum(reg2$residuals^2)
-SST = sum((ceosal1$salary - mean(ceosal1$salary))^2)
-SSE = SST - SSR
+ssr = sum(reg2$residuals^2)
+sst = sum((ceosal1$salary - mean(ceosal1$salary))^2)
+sse = sst - ssr
 r2 = summary(reg2)$r.squared
 r2 * 100
 
@@ -375,7 +375,9 @@ reg = lm(wage ~ educ, data = wage1)
 sqrt(sum(reg$residuals^2) / (nrow(wage1)-2))
 summary(reg)$sigma
 
-What is SSTx for educ, the total sum of squares of the explanatory variable?
+# What is SSTx for educ, the total sum of squares of the explanatory variable?
+library(wooldridge)
+data("wage1")
 ssteduc = sum((wage1$educ - mean(wage1$educ))^2)
 ssteduc
 
@@ -469,5 +471,189 @@ sigmahat = sqrt(ssr/ (n-2))
 seb1 = sigmahat / sqrt(sstx)
 seb1
 
+# Calculate se(b1)
+reg = lm(wage ~ educ, data = wage1)
+ssr = sum(reg$residuals^2)
+n = nrow(wage1)
+sstx = (n-1) * var(wage1$educ)
+sigma = sqrt(ssr / (n-2))
+seb1 = sigma / sqrt(sstx)
+
+seb1 = summary(reg)$coefficients[2,2] # Row, column
 
 
+
+# Can't find wooldridge data?
+install.packages("wooldridge")
+library(wooldridge)
+data("ceosal1")
+
+## ---- Example 3.2 (wage1): log(wage) on educ, exper, tenure ----
+## regress, then save the coefficients
+reg = lm(log(wage) ~ educ + exper + tenure, data = wage1)
+b0 = reg$coefficients[1]
+b1 = reg$coefficients[2]
+b2 = reg$coefficients[4]
+b3 = reg$coefficients[4]
+## predict wage at educ = 16, exper = 4, tenure = 2 (remember exp())
+exp(log(wage)) = b0hat + b1hat * educ + b2hat * exper + b3hat * tenure
+#this becomes....
+wagehat = exp(b0 + b1 * 16 + b2 * 4 + b3 *2)
+wagehat
+# change educ by +1 yr
+100 * b1 * 1
+# change exper, tenure by +1 yr
+100 * (b2 * 1 + b3 * 1)
+
+#======== Quiz 10 =========
+
+# A regression gives test score = 12 + 8log(income). What does the 8 mean?
+A 1% rise in income is associated with a rise of about 0.08 points in the predicted test score.
+
+# A log-level regression gives log(y)hat = 0.9 + 0.07x
+# By about what percent does y change when x falls by 3?
+# log-level: %changeiny = 100 * b1hat * changeinx and a fall means change in x is negative
+7 * (-3)
+
+# Data: bwght. a baby's birth weight in ounrces; faminc = family's income in throusands. Run the log-log regression
+reg = lm(log(bwght) ~ log(faminc), data = bwght)
+lm(log(bwght) ~ log(faminc), data = bwght)
+0.02061*20*100
+
+# Suppose you could draw 1,000 different random samples from the same population and compute 
+# b1hat in each one. If OLS is unbiased (SLR1–SLR4 hold), which statement is correct?
+The average of the 1000 estimates is close to b1
+
+# Why do we prefer an unbiased estimator with a smaller variance Var(b1hat)
+Its estimates land closer to b1 from sample to sample, so any one estimate is more reliable
+
+# Under SLR1–SLR5, Var(b1hat) = sigma^2 / sstx. Holding everything else fixed, which changes would make Var(b1hat) larger? Select all that apply.
+X values bunched more tightly together (a smaller sstx)
+a larger error variance sigma^2
+a smaller sample (fewer observations with x spread the same way, so a smaller sstx)
+
+# A simple regression on n = 9 observations has sigma^2 = 7.7 and the sample sd of x is sx = 2.5. Find the standard error se(b1hat). 
+# Hint: sstx = (n-1) sx2 , then se(b1hat) - sigma / sqrt(sstx)
+n = 9
+sigmahat = 7.7
+sx = 2.5
+sstx = (n-1) * sx^2
+seb1 = sigmahat / sqrt(sstx)
+seb1
+
+# A simple regression uses the five x values x = (2,7,8,11,12) and has ssr = 67. Find the standard errror se(b1hat). 
+# Hint: with n=5, sigmahat = sqrt(ssr/ (n-2)), then sstx = sum(xi - xbar)^2 and se(b1hat) = sigmahat / sqrt(sstx)
+x = c(2,7,8,11,12)
+ssr = 67
+n = 5
+sigmahat = sqrt(ssr /(n-2))
+sstx = sum((x - mean(x))^2)
+seb1 = sigmahat / sqrt(sstx)
+seb1
+
+# Under SLR1-SLR5, a regression has sd(b1hat) = 1.98. If the sample were 2 times as large, with the x values spread out in the same way (so sstx is also 2 times as large)
+# what would sd(b1hat) be? 
+# Hint: sd(b1hat) = sigma / sqrt(sstx). Multiplying sstx by k divides the sd by sqrt(k), not by k. 
+sd = 1.98
+k = 2
+sdnew = sd / sqrt(k)
+sdnew
+
+# Data: ceosal1 = a ceo's 1990 salary...compute the standard error se(b1hat) by hand from sigmahat and sstx 
+reg = lm(salary ~ roe, data = ceosal1)
+ssr = sum(reg$residuals^2)
+n = nrow(wage1)
+sstx = (n-1) * var(wage1$educ)
+sigma = sqrt(ssr / (n-2))
+seb1 = sigma / sqrt(sstx)
+seb1
+13.54
+
+# In wagehat = b0hat + b1hat * educ + b2hat * exper, what does b1hat measure?
+The predicted change in wage from one more year of education, holding experience fixed
+
+# A multiple regression gives yhat = 10 + 3.7x1 + 1.5x2. 
+# Find the predicted value yhat at x1 = 13 and x2 = 9.
+# Hint: plug both values in, exactly as in simple regression: 
+yhat = b0hat + b1hatx1 + b2hatx2
+b0 = 10
+b1 = 3.7
+b2 = 1.5
+x1 = 13
+x2 = 9
+yhat = b0 + b1 * x1 + b2 * x2
+yhat
+
+# A multiple regression gives yhat = 1 + 3.1x1 - 2.3x2. 
+# If x1 rises by 5 and x2 rises by 3, by how much does yhat change?
+# Hint: changeinyhat = b1hat * changeinx1 + b2hat * changeinx2. here b2hat is negative and interceopt does not matter
+b1 = 3.1
+b2 = -2.3
+deltax1 = 5
+deltax2 = 3
+deltayhat = b1 * deltax1 + b2 * deltax2
+deltayhat
+
+# Data: wage1 = average....What is the preduicted hourly wage of a worker with 14 years of education, 10 years of experience and 5 years of tenure?
+# Hint: save the coefficients with b = reg$coefficients, then do something like b[1] + b[2]*14 + b[3]*1- + b[4]*5
+reg = lm(wage ~ educ + exper + tenure, data = wage1)
+b = reg$coefficients
+predictedwage = b[1] + b[2]*14 + b[3]*10 + b[4]*5
+predictedwage
+
+# Data: wage1 (wage = average hourly earnings in dollars; educ = years of education; exper = years of experience; tenure = years with the current employer). 
+# Using the same regression of wage on educ, exper and tenure, by how much does the predicted hourly wage change when tenure rises by 3 years, holding education and experience fixed? (round to the hundredths)
+# Hint: changeinwagehat = b3hat * changeintenure when educ and exper do not change.
+reg = lm(wage ~ educ + exper + tenure, data = wage1)
+b3 = coef(reg)["tenure"]
+deltatenure = 3
+deltawage = b3 * deltatenure
+deltawage
+
+# Data: ceosal1. By about what percent does predicted salary change when roe rises by 10 points, holding sales fixed?
+# Hint: the roe term is log-level, so %changesalary = 100 * bhatroe * changeinroe, holding sales fixed
+reg = lm(log(salary) ~ log(sales) + roe, data = ceosal1)
+broe = coef(reg)["roe"]
+deltaroe = 10
+percentchange = 100 * broe * deltaroe
+percentchange
+17.87
+
+# Data: ceosal1....Using the same regression of log(salary) on log(sales) and roe, what is the predicted salary, in thousands of dollars, of a CEO whose firm has sales of 5000 and a roe of 15? 
+# Hint: first predict log(salary) by plugging in log(5000) and roe = 15, then undo the log with exp()
+lm(log(salary) ~ log(sales) + roe, data = ceosal1)
+b0 = 4.36217
+b1 = 0.27509
+b2 = 0.01787
+sales = 5000
+roe = 15
+logsales = log(sales)
+logsalary = b0 + b1 * logsales + b2 * roe
+exp(logsalary)
+
+# Formula (3.23) links the simple and multiple regression slopes: b1~ = b1hat + b2hat ~something1. the multiple regression of y on x1 and x2 gives b1hat = 1.47 and b2hat - 1.36 and the slope from regressing x2 on x1 is ~something1 = 0.93
+# Find the simple-regression slope b1~ from regressing y on x1 alone.
+# Hint: plug into b1~ = b1hat + b2hat * ~something1. 
+b1hat = 1.47
+b2hat = 1.36
+delta1bar = 0.93
+beta1tilde = b1hat - b2hat * delta1bar
+beta1tilde
+
+# In the population Y = b0 + b1*x1 + b2*x2 + u with b2 = -1.13. You omit x2 and regress y on x1 alone, and the slope from regressing x2 on x1 is delta1~ = 0.51. 
+# What is the bias of the simple-regression slope, bias(b1~) = E[b1~] - b1?
+b2 = 1.13
+delta1 = 0.51
+bias = b2 * delta1
+bias
+
+# An omitted variable x2 lowers y (b2 < 0), and x2 is positively correlated with x1. the simple-regression slope on x1 is:
+biased downward
+
+# data: wage 1....compute b2hat * delta1~ , the exper coefficient from the first regression times the educ slope from the second
+# Hint: by (3.23) this equals the ismple-regression educ slope(from lm(wage~educ, data = wage1)) minus the multiple-regression educ slope. 
+reg = lm(wage ~ educ + exper, data = wage1)
+b2hat = coef(reg)["exper"]
+reg2 = lm(exper ~ educ, data = wage1)
+delta1hat = coef(reg2)
+b2hat * delta1hat

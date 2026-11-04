@@ -636,15 +636,15 @@ exp(logsalary)
 # Hint: plug into b1~ = b1hat + b2hat * ~something1. 
 b1hat = 1.47
 b2hat = 1.36
-delta1bar = 0.93
-beta1tilde = b1hat - b2hat * delta1bar
+d1bar = 0.93
+beta1tilde = b1hat - b2hat * d1bar
 beta1tilde
 
 # In the population Y = b0 + b1*x1 + b2*x2 + u with b2 = -1.13. You omit x2 and regress y on x1 alone, and the slope from regressing x2 on x1 is delta1~ = 0.51. 
 # What is the bias of the simple-regression slope, bias(b1~) = E[b1~] - b1?
 b2 = 1.13
 delta1 = 0.51
-bias = b2 * delta1
+bias = b2 * d1
 bias
 
 # An omitted variable x2 lowers y (b2 < 0), and x2 is positively correlated with x1. the simple-regression slope on x1 is:
@@ -656,4 +656,166 @@ reg = lm(wage ~ educ + exper, data = wage1)
 b2hat = coef(reg)["exper"]
 reg2 = lm(exper ~ educ, data = wage1)
 delta1hat = coef(reg2)
-b2hat * delta1hat
+b2hat * d1hat
+
+## ---- Example 3.1 (gpa1) ----
+## SLR: colGPA on ACT (save the ACT slope)
+regslr = lm(colGPA ~ ACT, data = gpa1)
+b0slr = regslr$coefficients[1]
+b1slr = regslr$coefficients[2]
+## MLR: add hsGPA; change in colGPA-hat from +10 ACT, hsGPA fixed
+regmlr = lm(colGPA ~ ACT + hsGPA, data = gpa1)
+b0mlr = regmlr$coefficients[1]
+b1mlr = regmlr$coefficients[2]
+b2mlr = regmlr$coefficients[3]
+# changing ACT scores by +10 points changes colGPA by: 
+0.009426 * 10
+
+## the regression plane (first time only, in the Console: install.packages(c("car", "rgl")); Mac: rgl also needs XQuartz)
+install.packages(c("car", "rgl"))
+library(car)
+scatter3d(colGPA ~ ACT + hsGPA, data = gpa1, fit = "linear")   # drag to rotate: flat in ACT, steep in hsGPA
+
+## ---- Omitted-variable bias (Example 3.3, gpa1) ----
+## delta1: regress hsGPA (omitted) on ACT (included)
+regdelta = lm(hsGPA ~ ACT, data = gpa1)
+d1 = regdelta$coefficients[2]
+d1
+
+b1tilde = b1hat + b2tilde * d1tilde
+
+bias(b1tilde) = b2 * d1tilde
+
+data("wage1")
+# Example 3.6 - SLR
+reg = lm(log(wage) ~ educ, data = wage1)
+summary(reg)
+b0slr = regslr$coefficients[1]
+b1slr = regslr$coefficients[2]
+b0slr
+b1slr
+
+##======== Quiz 10 ============
+
+# A regression gives logyhat = 1.8 + 0.026x1 - 0.013x2. 
+# If x1 rises by 4 and x2 rises by 4, by about what percent does predicted y change?
+# Hint: log-level MLR: %deltay = 100 * (b1hatdeltax1 + b2hatdeltax2). Here b2hat is negative
+b1 = 0.026
+b2 = -0.013
+dx1 = 4
+dx2 = 4
+percentchange = 100 * (b1 * dx1 + b2 * dx2)
+percentchange
+
+# data: wage 1. by about what percent does predicted wage change when experience rises by 2 years and tenure rises by 1 year, holding education fixed?
+install.packages("wooldridge")
+library(wooldridge)
+data("wage1")
+reg = lm(log(wage) ~ educ + exper + tenure, data = wage1)
+b1 = reg$coefficients[1]
+b2 = reg$coefficients[2]
+b3 = reg$coefficients[3]
+b4 = reg$coefficients[4]
+percentchange = 100 * (b3 * 2 + b4 * 1)
+percentchange
+= 3.03
+
+reg = lm(log(wage) ~ educ + exper + tenure, data = wage1)
+logwagehat = b1 + b2*12 + b3*10 + b4*3
+logwagehat
+exp(logwagehat)
+= 4.46
+
+# After an OLS multiple regression of Y on X1,...,Xk with an intercept and residuals uihat = yi - yihat
+# which statements are always true? 
+the sample covariance is between each xj and the residuals is 0
+the sample average of the residuals is 0
+the regression passes through the point of sample means: yhat = b0hat + b1hatx1har +..._ bkhatxbark
+
+data("gpa1")
+reg = lm(colGPA ~ ACT + hsGPA, data = gpa1)
+b1 = reg$coefficients[1]
+b2 = reg$coefficients[2]
+b3 = reg$coefficients[3]
+pred = b1 + b2*mean(gpa1$ACT) + b3*mean(gpa1$hsGPA)
+pred
+mean(gpa1$colGPA)
+= 3.06
+
+# A multiple regression gives yhat = 8.3 + 0.5x1 - 1.1x2. 
+# The sample means of the independent variables are x1bar = 4.6 and x2bar = 6.3. What is the sample mean ybar?
+# Hint: the OLS regression passes through the point of means: ybar = b0hat + b1hatxbar1 + b2hatxbar2. b2hat is negative
+b0 = 8.3
+b1 = 0.5  
+b2 = -1.1
+x1bar = 4.6
+x2bar = 6.3
+ybar = b0 + b1 * x1bar + b2 * x2bar
+ybar
+
+# Which of these regressions violate MLR3 (no perfect collinearity) so that OLS cannot estimate them?
+wage on income in dollars and income in thousands of dollars
+voteA on expendA, expendB and totexpend, where totexpend = expendA + expendB
+A regression with 5 independent variables estimated on 4 observations 
+
+# Data: vote1 (voteA = percent of the vote won by candidate A; expendA and expendB = campaign spending by candidates A and B, in thousands of dollars). Create total spending with vote1$totexpend <- vote1$expendA + vote1$expendB, then run lm(voteA ~ expendA + expendB + totexpend, data = vote1). What does R report for the coefficient on totexpend?
+# Hint: run it and look at the output. Can you change totexpend while holding expendA and expendB fixed?
+NA: R drops totexpend because it is an exact linear function of expendA and expendB
+
+# Which situation makes MLR4, E[U | X1,...,Xk] = 0 fail(so that the X variables are endogenous)?
+# Hint: MLR4 can fail because of omitted variables or the wrong functional form
+A variable that affects Y and is correlated with X1 is left out of the regression
+
+# Unbiasedness only needs MLR1-MLR4. Why not simply add every variable we can find to the regression?
+Adding variables can increase the variance of the OLS estimates and can even violate MLR3..
+
+# Formula (3.23): b1tilde = b1hat + b2hatd1tilde*d1tilde. 
+# the simple regression of y on x1 gives b1tilde = -1.27. 
+# the multiple regression of y on x1 and x2 gives b2hat = 0.55 and the slope from regressing x2 on x1 is d1tilde = -0.66.
+# find the multiple-regression slope b1hat
+# hint: solve (3.23) for b1hat: b1hat = b1tilde - b2hat * d1tilde. Watch the signs
+b1tilde = -1.27
+b2hat = 0.55
+d1tilde = -0.66
+b1hat = b1tilde - b2hat * d1tilde
+b1hat
+
+# data: bwght. what is the slope on cigs (the predicted change in birth weight, in ounces, from one more cigarette per day?)
+data("bwght")
+reg = lm(bwght ~ cigs, data = bwght)
+reg$coefficients["cigs"]
+= -0.51
+
+# data: bwght. what is the slope on cigs, holding faminc fixed? 
+# hint: read the cigs coefficient off reg4coefficients. compare with answer to previous problem. 
+reg = lm(bwght ~ cigs + faminc, data = bwght)
+reg$coefficients["cigs"]
+
+# data: bwght. Compute b2hat * d1tilde, the faminc coefficient from the multiple regression times this slope.
+regmulti = lm(bwght ~ cigs + faminc, data = bwght)
+aux = lm(faminc ~ cigs, data = bwght)
+b2hat = regmulti$coefficients["faminc"]
+d1tilde = aux$coefficients["cigs"]
+b2hat * d1tilde
+= -0.05
+
+# in the birth-weight regressions, the simple-regression cigs slope is about -0.51 and the multiple-regression slope (holding faminc fixed) is about -0.46. Which reading is correct?
+# Hint: b2hat > 0 (income raises birth weight) and d1tilde < 0 (mothers who smoke have lower family incomes)
+about -0.46 per cigarette is the estimated effect of smoking holding income fixed; the other -0.05 is incomes effect riding along, because heavier smokers tend to have lower incomes 
+
+# an omitted variable X2 lowers Y (b2 < 0) and X2 is negatively correlated with the included X1. The simple-regression slope on X1 is: 
+biased upward
+
+# A researcher regresses crop yield on fertilizer use across farms, leaving out land quality. Better land raises yield, and farmers tend to use more fertilizer on better land. The simple-regression fertilizer slope most likely:
+# Hint: two legs: the sign of land quality's effect on yield (b2) and the sign of its correlation with fertilizer (d1tilde)
+overstates the effect of fertilizer (upward bias) 
+
+# A school regresses exam scores on hours of tutoring, leaving out prior ability. Higher ability raises exam scores, but the students who sign up for the most tutoring tend to be the ones with lower prior ability. The simple-regression tutoring slope most likely:
+# Hint: find the sign of each leg: the effect of ability on scores (b2) and cor(tutoring, ability)
+understates the effect of tutoring (downward bias) 
+
+# you regress Y on X1 alone, leaving out X2. When does this cause no ommited-variable bias in the slope on X1? Select all that apply. 
+# bias(b1tilde) = b2 * d1tilde is zero either leg is zero
+x2 has no ceteris-paribus effect on Y (b2 = 0)
+X2 is uncorrelated with X1 in the sample (d1tilde = 0) 
+

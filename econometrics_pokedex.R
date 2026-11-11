@@ -40,7 +40,12 @@ cov(x,y) = E[XY] - E[x]E[Y]
 
 E[y|X=x] = b0 +b1x
 
+A random variable x takes the values 2, 6, and 9 with probabilities 0.2, 0.6, and 0.1. find var(x)
 var(X) = E[X^2] - (E[x])^2
+x = c(2, 6, 9)
+p = c(0.2, 0.6, 0.1)
+ex = ((x^2)*p) - ((x*p)^2)
+ex[3]
 
 sd(x) = sqrt(var(x))
 
@@ -281,6 +286,11 @@ predict(lm(wage ~ tenure, data = wage1, tenure = 2))
 coef(lm(wage ~ tenure, data = wage1))["tenure"]*(2-15)        
 summary(lm(wage ~ tenure, data = wage1))$r.squared*100       
 residuals(lm(wage ~ tenure, data = wage1))[2]
+# percent predicted salary changes when sales rise by 2%
+reg = lm(log(salary) ~ log(sales), data = ceosal1)
+b = coef(reg)["log(sales)"]
+b*2
+
 
 data("bwght")
 lm(bwght ~ faminc, data = bwght)
@@ -552,12 +562,15 @@ seb1 = sigmahat / sqrt(sstx)
 seb1
 
 # Under SLR1-SLR5, a regression has sd(b1hat) = 1.98. If the sample were 2 times as large, with the x values spread out in the same way (so sstx is also 2 times as large)
+# SAME FOR UNDER MLR1-MLR5
 # what would sd(b1hat) be? 
 # Hint: sd(b1hat) = sigma / sqrt(sstx). Multiplying sstx by k divides the sd by sqrt(k), not by k. 
 sd = 1.98
 k = 2
 sdnew = sd / sqrt(k)
 sdnew
+
+
 
 # Data: ceosal1 = a ceo's 1990 salary...compute the standard error se(b1hat) by hand from sigmahat and sstx 
 reg = lm(salary ~ roe, data = ceosal1)
@@ -594,7 +607,7 @@ deltax2 = 3
 deltayhat = b1 * deltax1 + b2 * deltax2
 deltayhat
 
-# Data: wage1 = average....What is the preduicted hourly wage of a worker with 14 years of education, 10 years of experience and 5 years of tenure?
+# Data: wage1 = average....What is the predicted hourly wage of a worker with 14 years of education, 10 years of experience and 5 years of tenure?
 # Hint: save the coefficients with b = reg$coefficients, then do something like b[1] + b[2]*14 + b[3]*1- + b[4]*5
 reg = lm(wage ~ educ + exper + tenure, data = wage1)
 b = reg$coefficients
@@ -670,6 +683,9 @@ b1mlr = regmlr$coefficients[2]
 b2mlr = regmlr$coefficients[3]
 # changing ACT scores by +10 points changes colGPA by: 
 0.009426 * 10
+# what is the predicted college GPA of a student with an ACT score of 15 and a high-school GPA of 3.2?
+reg = lm(colGPA ~ ACT + hsGPA, data = gpa1)
+predict(reg, newdata = data.frame(ACT = 15, hsGPA = 3.2))
 
 ## the regression plane (first time only, in the Console: install.packages(c("car", "rgl")); Mac: rgl also needs XQuartz)
 install.packages(c("car", "rgl"))
@@ -758,6 +774,11 @@ wage on income in dollars and income in thousands of dollars
 voteA on expendA, expendB and totexpend, where totexpend = expendA + expendB
 A regression with 5 independent variables estimated on 4 observations 
 
+# Under MLR1-5 what makes var larger?
+larger error variance sigmahat
+xj related to other variables
+less variation in xj
+
 # Data: vote1 (voteA = percent of the vote won by candidate A; expendA and expendB = campaign spending by candidates A and B, in thousands of dollars). Create total spending with vote1$totexpend <- vote1$expendA + vote1$expendB, then run lm(voteA ~ expendA + expendB + totexpend, data = vote1). What does R report for the coefficient on totexpend?
 # Hint: run it and look at the output. Can you change totexpend while holding expendA and expendB fixed?
 NA: R drops totexpend because it is an exact linear function of expendA and expendB
@@ -818,4 +839,130 @@ understates the effect of tutoring (downward bias)
 # bias(b1tilde) = b2 * d1tilde is zero either leg is zero
 x2 has no ceteris-paribus effect on Y (b2 = 0)
 X2 is uncorrelated with X1 in the sample (d1tilde = 0) 
+
+## ---- A standard error by hand: se(educ) in wage ~ educ + exper ----
+## regress wage on educ and exper; find educ's "Std. Error" in summary()
+reg = lm((wage) ~ educ + exper, data = wage1)
+reg$coefficients
+summary(reg)
+
+## df = n - K - 1   (n from nrow(); K = 2)
+n = nrow(wage1)
+k = 2
+df = n - k - 1
+
+## sigma-hat = sqrt(SSR / df)
+ssr = sum(reg$residuals^2)
+sigmahat = sqrt(ssr / df)
+
+## SST_j for educ
+sstj = (n-1) * var(wage1$educ)
+sstj
+
+## R_j^2: regress educ on the other x, then take the R-squared
+r2j = summary(aux)$r.squared
+r2j
+
+## se(educ) = sigma-hat / sqrt(SST_j * (1 - R_j^2)); does it match summary()?
+sigmahat / sqrt(sstj * (1 - rj2))
+
+
+
+#============== Problem Set 12 =================
+# In the formula se(bjhat)) = sigmahat / sqrt(sstj * (1 - rj&2))) what is Xj?
+The independent variable whose coefficient bjhat we want the standard error of
+
+# In wage = b0 + b1educ + b2exper + b3tenure + u you want se(b2hat) the standard error of the exper coefficient
+# Which regression gives rj2?
+# Hint: rj2 measures how well the other independent variables explain xj. y is not involved
+The regression of exper on educ and tenure: lm(exper ~ educ + tenure)
+
+# The standard error of the regression is sigmahat = sqrt(ssr / (n - K - 1))
+# What does sigmahat estimate? 
+# Hint: it builds from the residuals, which stand in for the errors
+sigma, the standard deviation of the error u
+
+# A multiple regression with K = 2 independent variables, estimated on n = 42 observations, has ssr = 2857. 
+# Find the standard error of the regression, sigmahat
+# Hint: df = n - K - 1, then sigmahat = sqrt(ssr/df)
+k = 2
+n = 42
+ssr = 2857
+df = n - k - 1
+sigmahat = sqrt(ssr / df)
+sigmahat
+
+# in a sample of n = 100 observations, the independent variable Xj has sample standard deviation Sxj = 1.9. Find sstj
+# hint: sstj = sumi(xij - xbarj)^2 = (n-1)sxj^2. square the standard deviation
+n = 100
+sxj = 1.9
+(n-1) * (1.9^2)
+
+# a multiple regression has sigmahat = 9.4. for the independent variable Xj, sstj = 65, and regressing Xj on the other independent ariables gives rj^2 = 0.37. find se(bjhat). 
+# hint se(bjhat) = sigmahat / sqrt(sstj * (1-rj^2))
+sigmahat = 9.4
+sstj = 65
+rj2 = 0.37
+sigmahat / sqrt(sstj * (1-rj2))
+
+# holding sigmahat and sstj fixed, what happens to se(bjhat) as rj2 gets close to 1 ( that is, as Xj becomes nearly a linear function of the other independent variables)?
+# hint: look at 1 - rj2 in the denominator
+it grows without bound (multicollinearity)
+
+# Data: ceosal1 = a ceo's 1990 salary...compute the standard error se(b1hat) by hand from sigmahat and sstx 
+reg = lm(salary ~ roe, data = ceosal1)
+ssr = sum(reg$residuals^2)
+n = nrow(wage1)
+sstx = (n-1) * var(wage1$educ)
+sigma = sqrt(ssr / (n-2))
+seb1 = sigma / sqrt(sstx)
+seb1
+13.54
+data(wage1)
+
+# how many degrees of freedom does this regression have, df = n - K - 1?
+reg = lm(wage ~ educ + exper + numdep, data = wage1)
+n = nrow(wage1)
+k = 3
+df = n - k - 1
+df
+
+# what is the predicted hourly wage in dollars of a worker with educ = 3, exper = 10 and numdep = 4?
+predict(reg, newdata = data.frame(educ = 3, exper = 10, numdep = 4))
+data: hprice1 
+data(hprice1)
+# how many degrees of freedom does the regression have, df = n - K - 1?
+# hint: the number of observations is nrow(hprice1) count K, the independent varaibles (not the intercept)
+reg = lm(price ~ sqrft + bdrms + lotsize, data = hprice1)
+n = nrow(hprice1)
+k = 3
+df = n - k - 1
+df
+# what is the sample mean house price?
+reg = lm(price ~ sqrft + bdrms + lotsize, data = hprice1)
+mean(hprice1$price)
+# what is the sample mean hourly wage among women (female = 1)
+mean(wage1$wage[wage1$female == 1])
+# what is the sample standard deviation of sqrft? 
+sd(hprice1$sqrft)
+# compute the standard error of the regression, sigmahat = sqrt(ssr / df)
+ssr = sum(reg$residuals^2)
+sigmahat = sqrt(ssr / df)
+# compute sstj for Xj = bdrms, the total variation of bdrms around its mean
+sstj = sum((hprice1$bdrms - mean(hprice1$bdrms))^2)
+sstj
+# compute rj2 for xj = bdrms: the R2 from regressing bdrms on the other independent variables
+rj2 = summary(lm(bdrms ~ sqrft + lotsize, data = hprice1))$r.squared
+rj2
+# compute se(bjhat) = sigmahat / sqrt(sstj * (1-rj2))
+sebjhat = sigmahat / sqrt(sstj * (1 - rj2))
+sebjhat
+# what is the standard error of the bdrms coefficient?
+summary(reg)$coefficients
+summary(reg)$coefficients[3,2]
+summary(reg)
+# some datasets have missing values(NA) lm() silently drops every row with an NA in any variable of the regression. suppose y (or another independent variable) has missing values but Xj does not, and you compute sstj by hand from all rows of xj. what happens?
+# hint: which rows does the regression use, and which rows does your sstj use?
+your hand computed standard error can differ from summary(reg) because sstj uses rows the regression dropped. compute every piece on the same rows the regression used
+
 

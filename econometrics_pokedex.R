@@ -570,7 +570,22 @@ k = 2
 sdnew = sd / sqrt(k)
 sdnew
 
+# B1
+# A
+sd = 0.84
+k = 9
+sdnew = sd / sqrt(k)
+sdnew
+# B 
+9
+(sd / .28)^2
 
+sd = 0.84
+k = 4
+sdnew = sd / sqrt(k)
+sdnew
+
+(sd / 0.28)^2
 
 # Data: ceosal1 = a ceo's 1990 salary...compute the standard error se(b1hat) by hand from sigmahat and sstx 
 reg = lm(salary ~ roe, data = ceosal1)
@@ -948,6 +963,20 @@ sd(hprice1$sqrft)
 # compute the standard error of the regression, sigmahat = sqrt(ssr / df)
 ssr = sum(reg$residuals^2)
 sigmahat = sqrt(ssr / df)
+
+library("wooldridge")
+data(gpa1)
+reg = lm(colGPA ~ hsGPA + ACT, data = gpa1)
+ssr = sum(reg$residuals^2)
+n = nrow(gpa1)
+k = 3
+df = n - k - 1
+sigmahat = sqrt(ssr / df)
+sigmahat
+rj2 = summary(lm(colGPA ~ hsGPA + ACT, data = gpa1))$r.squared
+rj2
+
+sebjhat = sigmahat / sqrt(sstj * (1 - rj2))
 # compute sstj for Xj = bdrms, the total variation of bdrms around its mean
 sstj = sum((hprice1$bdrms - mean(hprice1$bdrms))^2)
 sstj
@@ -965,4 +994,127 @@ summary(reg)
 # hint: which rows does the regression use, and which rows does your sstj use?
 your hand computed standard error can differ from summary(reg) because sstj uses rows the regression dropped. compute every piece on the same rows the regression used
 
+## ---- Refresher: estimate, se and t value from the table ----
+## summary(reg)$coefficients: one row per coefficient (row 1 = intercept), one column per statistic.
+data("wage1")
+reg <- lm(log(wage) ~ educ + exper + tenure, data = wage1)
+s <- summary(reg)$coefficients
+s
+b_exper <- s[3,1]      # estimate for exper   (hint: s[row, column]; which row is exper?)
+se_exper <- s[3,2]     # its standard error   (hint: same row, the "Std. Error" column)
+t_hand <- b_exper / se_exper       # t value by hand      (hint: estimate / se)
+t_table <- s[3,3]      # t value from s       (hint: the "t value" column)
 
+## ============ Problem Set 13 ===============
+
+# Under MLR1–MLR6,(bjhat - bj) has a N(0,1) distribution, but (bjhat - bj) / se(bjhat) has a t. distribtuion. Why?
+# Hint: sd(bjhat) uses sigma; se(bjhat) uses sigmahat. Which of the two changes from sample to sample?
+The standard error replaces the unknown sigma with the estimate sigmahat, which varies from sample to sample
+
+# In the day 22 simulation, we reran the experiment with larger and larger samples. What happened as n grew? 
+# Hint: b1hat is unbiased and its standard deviation shrinks as n grows. the t-statistic divides by the standard error. 
+The histogram of b1hat concentrated around the true b1, while the histogram of t kept its width and looked more and more like N(0,1)
+
+# A multiple regression with K = 2 independent variables is estimated on n = 137 observations.
+# How many degrees of freedom does the t-statistic for bjhat have?
+# Hint: df = n - k - 1: subtract one for each slope and one for the intercept. 
+k = 2
+n = 137
+df = n - k - 1
+df
+
+# An estimate is bjhat = 2.35 with se(bjhat) = 0.71. 
+# Find the t-statistic for H0: bj = 0. 
+# Hint: t = bjhat / se(bjhat). It has the same sign as bjhat. 
+bjhat = 2.35
+sebjhat = 0.71
+bjhat / sebjhat
+
+# Data: wage1 (wage = average hourly earnings in dollars; educ, exper and tenure = years of education, experience, and tenure with the current employer). Run reg <- lm(log(wage) ~ educ + exper + tenure, data = wage1) (Example 4.1). Find the t-statistic for tenure by dividing its estimate by its standard error. (round to the hundredths)
+# Hint: s <- summary(reg)$coefficients is a table with one row per coefficient (intercept first, then educ, exper, tenure). Column 1 is the estimate and column 2 the standard error, so the tenure entries are s[4, 1] and s[4, 2]. Check your answer against s[4, 3]. do this in r
+data(wage1)
+reg = lm(log(wage) ~ educ + exper + tenure, data = wage1)
+s = summary(reg)$coefficients
+tenure = s[4,1] / s[4,2]
+tenure
+
+# For a test of H0 : Bj = 0 against H1: bj > 0 at the 5% level with df = 19
+# Find the critical value c
+qt(0.95, df = 19)
+
+# You test H0 : bj = 0 against H1 : bj > 0 at the 5% level with df = 25, so c = 1.71. the t-statistic is t = 1.52. What do you conclude?
+Fail to reject H0, because t < c
+
+# For a test of H0: bj = 0 againt h1 : bj < 0 at at the 5% level with df = 15, find the critical value c. 
+qt(0.05, df = 15)
+
+# You test H0: bj = 0 against H1: bj < 0 at the 5% level with df = 30, so c = -1.70. Two researchers with different samples get t = -2.1- and t = -1.20. 
+# Which conclusions are correct? 
+Reject H0 when t = -2.10; fail to reject when t = -1.20
+
+# What does a significance level of a = 0.05 mean?
+If H0 is true, there is a 5% chance that the test rejects it
+
+# Data: ceosal1. Find the t-statistic for roe
+# hint: find the t-statistic for roe
+reg = lm(log(salary) ~ log (sales) + roe, data = ceosal1)
+summary(reg)$coefficients
+
+# data: ceosal1. For the test in problem 11, find the critical value c at the 5% level, using df = n - k - 1
+n = nrow(ceosal1)
+k = 2
+df = n - k - 1
+qt(0.95, df = df)
+
+# data: ceosal1. using problems 11 and 12, what do you conclude at the 5% level?
+# hint: against H1 : broe > 0, reject H0 only if t > c. The size of the coefficient alone does not decide the test.
+reject H0 because t > c: a higher roe is associated with a higher salary, holding sales fixed.
+
+# data: bwght. You want to test H0 : bcigs = 0 against H1: bcigs < 0 at the 1% level. Find the t-statistic for cigs
+reg = lm(bwght ~ cigs + faminc, data = bwght)
+s = summary(reg)$coefficients
+(s[2, 1] / s[2,2])
+
+# data: bwght. for the test in problem 14, find the critical value c at the 1% level, using df = n - k - 1. 
+n = nrow(bwght)
+k = 2
+df = n - k - 1
+qt(0.01, df = df)
+
+# data: bwght. using probles 14 and 15, what do you conclude at the 1% level?
+# hint: against H1 : bcigs < 0, reject H0 only if it t < c
+reject H0, because t < c: more cigarettes per day are associated with a lower birth weight, holding family income fixed
+
+# A regression of the number of hours a student studies per week on the student's financial-aid share, measured in percent (so 40 means 40%), has slope 0.113 . If the aid share were measured as a decimal instead (so 0.40 means 40%), what would the slope be? (round to the hundredths)
+# Hint: measuring x as a decimal divides every x by 100. A one-unit change in the decimal is a 100-point change in the percent.
+0.113*100
+
+# Under MLR1-MLR5 a regression has sd(b1hat) = 2.81. If the sample were approximately 25 times as large, with sstx 25 times as large and r2 unchanged, what would sd(b1hat) be?
+sdold = 2.81
+scalefactor = 25
+sdnew = sdold / sqrt(scalefactor)
+sdnew
+
+# data: wage 1. with xj = tenure, find rj2 then r2 that enters se(bjhat) = sigmahat / sqrt(sstj(1 - rj2))
+# hint: regress tenure on the other independent variables
+reg = lm(log(wage) ~ educ + exper + tenure, data = wage1)
+rj2 = summary(reg)$r.squared
+rj2
+
+# data: hprice1. what is the predicted price of a 2000 square foot house with 3 bedrooms in thousands of dollars?
+# hint: plug in log(2000) not 2000 and use exp() at the end
+reg = lm(log(price) ~ log(sqrft) + bdrms, data = hprice1)
+new = data.frame(sqrft = 2000, bdrms = 3)
+exp(predict(reg, newdata = new))
+
+# in the population, score = b0 + b1hours + b2job + u where hours is weekly study hours, job is weekly hours at a paid job, and b2 = -4.7. 
+# you omit job and regress score on hours alone. the slope from regressing job on hours is d1tilde = -0.72. What is bias(b1tilde)? 
+# hint: bias(b1tilde) = b2 * d1tilde. keep both signs: a positive bias means the simple-regression slope is pushed upward
+b2 = -4.7
+d1tilde = -0.72
+bias = b2 * d1tilde
+bias
+
+# in score = b0 + b1hours + u ability is part of u. More able students study more hours. WHich statement is correct?
+# Hint: MLR3 is about the independent variables in the model. MLR4 is about u
+MLR4 fails, because ability is in U and moves with hours, so E[U | hours] does not equal 0.

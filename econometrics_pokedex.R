@@ -100,6 +100,124 @@ mean(y) = 35
 # percent change 
 %changex = 100 * (xnew-xold / xold)
 
+
+#============== Exam 1 ============================
+# The closing price of one company's stock recorded every trading day from 2015 to 2024 is an example of
+time-series data
+
+# A vector of 16 numbers has first element 47 and each of the remaining elements equals 2. Find the sample mean
+x = c(47, rep(2, 15))
+mean(x) = 4.81
+
+Suppose y = 1 + 1.7X1 - 2.3X2. If X1 rises by 3 and X2 falls by 6, how much does y change? 
+y = 1 + 1.7X1 - 2.3X2
+x1 rises by 3
+x2 falls by 6
+1.7*3 - 2.3*(-6)
+
+# The unemployment rate rises from 4.1% to 5.1%. By what percent does the unemployment rate change? Give a percent rounded to the hundredths, eg 12.34 for 12.34%
+# percent change = %changex = 100 * (xnew-xold / xold)
+100 * (5.1-4.1)/4.1
+
+# Find the sample standard deviation of x = (6,2,10,10)
+x = c(6,2,10,10)
+sd(x)
+
+# A sample has a sample covariance sxy = 3, sample standard deviation sx = 3, and sample variance sy2 = 4. Find the sample correlation between x and y
+cov(x,y) = 3
+sd(x)= 3
+var(y) = 4
+sd(y) = sqrt(4)
+cov(x,y) / sd(x) * sd(y)
+3 / (3 * 2)
+
+# E[X] = 1 and E[X2] = 18. Find the standard deviation of 2x - 7
+2x - 7
+E[X] = 1
+E[X^2] = 18
+variance = E[X^2] - EX^2
+stan = sqrt(18 - 1^2)
+stan * 2
+
+# Given X = x, Y takes the values 13,19, and 39 with probabilties 0.5, 0.3, and 0.2. Find E[2Y + 7 | X =x]
+y = c(13,19,39)
+p = c(0.5, 0.3, 0.2)
+sum(y*p)
+E(2y + 7)
+2*20 + 7
+
+# Find the sample x = (1,4,6,7,8), y = (7,8,5,11,12), find the OLS slope b1hat from regressing y on x
+b1 <- cov(x,y) / var(x)
+x = c(1,4,6,7,8)
+y = c(7,8,5,11,12)
+cov(x,y) / var(x)
+4.6/7.7
+
+# An ols regression line has intercept b0hat = 3 and slope b1hat = 2.6. The sample mean of x is 10. What is the sample mean of y?
+b0hat = 3
+b1hat = 2.6
+mean(x) = 10
+mean(y)
+b1 <- cov(x,y) / var(x) #population regression slope      
+b0 <- mean(y) - b1 * mean(x)
+3 = x - 2.6(10)
+2.6*10
+3 + 26
+
+x = c(3,4,5,9,10)
+y = c(12,12,1,5,3)
+b1 <- cov(x,y) / var(x) #population regression slope      
+b0 <- mean(y) - b1 * mean(x)
+b1 = cov(x,y) / var(x)
+b0 = mean(y) - b1 * mean(x)
+yhat = b1 + b0
+res = y - yhat
+res
+
+
+R^2 = SSE / SST
+R^2 = 1 - SSR/SST
+0.36 = 189 / x
+SST = 0.36 / 189
+0.36 = x / SST
+0.36*SST
+189*0.36
+68.01+189
+
+SST = (40 - 1) * 21
+
+# An OLS regression on five observations has residuals -1.4, 2.8, 0.3, 1.4 and one more. What is the fifth residual?
+res = c(-1.4, 2.8, 0.3, 1.4)
+-sum(res)
+
+(3*10) - (2*7)
+
+exy = (3*8*0.1) + (4*4*0.4) + (6*3*0.3) + (8*12*0.2)
+x = c(3,4,6,8)
+y = c(8,4,3,12)
+exy / sd(x) * sd(y)
+
+install.packages("wooldridge")
+library(wooldridge)
+data("ceosal1")
+View(ceosal1) # How many CEOs are in the sample? 
+mean(ceosal1$roe) # What is the sample mean of return on equity?
+cor(ceosal1$salary, ceosal1$roe) # What is the sample correlation between salary and return on equity?
+lm(wage ~ tenure, data = wage1) # What is the OLS slope? 
+predict(lm(wage ~ tenure, data = wage1, tenure = 2)) # What is the predicted hourly wage of a worker with 2 years of tenure? 
+coef(lm(wage ~ tenure, data = wage1))["tenure"]*(2-15)        
+summary(lm(wage ~ tenure, data = wage1))$r.squared*100 # What percentage of the sample variation in wage is explained by tenure?        
+residuals(lm(wage ~ tenure, data = wage1))[2] # What is the OLS residual of the worker in the second row of wage1? 
+
+data("bwght")
+lm(bwght ~ faminc, data = bwght)
+sum((fitted(lm(bwght ~ faminc, data = bwght)) - mean(bwght$bwght))^2) # What is the explained sum of squares, SSE? 
+coef(lm(bwght ~ faminc, data = bwght))["faminc"]*15 # By how many ounces does predicted birth weight change when family income rises by 15, that is, by $15000?  
+
+
+# ==========================================================================================
+
+
 ## Percent change vs percentage-point change
 old <- 4.2
 new <- 5.1
@@ -1118,3 +1236,268 @@ bias
 # in score = b0 + b1hours + u ability is part of u. More able students study more hours. WHich statement is correct?
 # Hint: MLR3 is about the independent variables in the model. MLR4 is about u
 MLR4 fails, because ability is in U and moves with hours, so E[U | hours] does not equal 0.
+
+
+## ---- Example 4.1: is the return to experience positive? ----
+## H0: beta = 0 vs H1: beta > 0 for exper
+data("wage1")
+reg <- lm(log(wage) ~ educ + exper + tenure, data = wage1)
+s <- summary(reg)$coefficients
+s
+t_exper <- s[3,3]    # t value for exper   (hint: s[row, column])
+alpha = 0.05
+c_05 <-  qt(1-alpha, df = nrow(wage1) - 3 - 1)       # 5% critical value   (hint: df = reg$df.residual)
+alpha = 0.01
+c_01 <- qt(1-alpha, df = nrow(wage1) - 3 - 1)        # 1% critical value
+## Reject H0 at 5%? At 1%?                    ANSWER:
+t = 2.39
+2.39 > 1.65 so reject!
+2.39 > 2.33 so reject!
+
+  ## ---- Example 4.2: do larger schools do worse? ----
+## H0: beta = 0 vs H1: beta < 0 for enroll
+data("meap93")
+reg <- lm(math10 ~ totcomp + staff + enroll, data = meap93)
+s <- summary(reg)$coefficients
+s
+t_enroll <- s[4,3]   # t value for enroll
+alpha = 0.05
+c_left <-  qt(alpha, df = nrow(meap93 - 3 - 1))     # 5% critical value   (hint: which tail?)
+## Reject H0 at 5%?                           ANSWER:
+
+## ================= Part 1: p-values =========================
+## ---- H0: beta = 0: read p from the table (Example 4.3) ----
+data("gpa1")
+reg <- lm(colGPA ~ hsGPA + ACT + skipped, data = gpa1)
+s <- summary(reg)$coefficients
+s
+p_skipped <- s[4,4]   # p-value for skipped   (hint: s[row, column])
+p_ACT <- s[3,4]       # p-value for ACT
+## skipped: reject at 5%? at 1%?             ANSWER: REJECT
+## ACT: reject at 5%? at 1%?                 ANSWER:FTR
+
+## ================= Part 2: confidence intervals =============
+## ---- Example 4.5 again: hprice2 ----
+data("hprice2")
+reg <- lm(log(price) ~ log(nox) + log(dist) + rooms + stratio, data = hprice2)
+reg
+alpha = 0.05
+ci <- confint(reg, level = 1-alpha)          # 95% CI for every coefficient   (hint: confint(reg, level = ...))
+ci
+## Is -1 inside the log(nox) CI? Reject H0: beta = -1 at 5%?   ANSWER: FTR 
+## Is 0 inside? Reject H0: beta = 0 at 5%?                     ANSWER: REJECT
+
+
+##================ Problem Set 14 =====================
+
+# Using data on manufacturing firms, you regress the scrap rate (the share of products thrown away) on hours of job training per employee, plus controls. You want to know whether training reduces the scrap rate, ceteris paribus. 
+# Which alternative hypothesis fits, with b1 the training coefficient?
+# Hint: H0 : b1 = 0 is the baseline. H1 says what you are looking for evidence of.
+h1 : b1 < 0 
+
+# You regress a school’s average test score on its student-teacher ratio, plus controls. You want to know whether the ratio has any ceteris paribus effect on test scores, in either direction. 
+# Which alternative hypothesis fits, with b1 the ratio’s coefficient?
+# Hint: an effect in either direction counts as evidence.
+h1 : b1 does not equal 0
+
+# Which r command gives the critical value c for testing h0: bj = 0 against h1 : bj does not equal 0 at the 5% level?
+# Hint: a two-sided test puts a/2 in each tail
+qt(0.975, df = df)
+
+# With df = 40 and a = 0.05, the critical value is c = 1.68 against h1: bj > 0 but c = 2.02 against h1: bj does not equal 0. 
+# Why is the two-sided c larger?
+# Hint: draw the tdf density and shade the rejection region for each test
+a two-sided test splits a between the tails, 2.5% in each, so c must cut off only 2.5% on the right, which is father out
+
+# For a test of h0: bj = 0 against h1: bj does not equal 0 at the 5% level with df = 10, find the critical value c (the positive one). (round to the hundredths)
+# Hint: 2.5% in each tail, so c is the 97.5th percentile of tdf: qt(0.975, df = ...). The normal cutoff 1.96 is not accepted.
+qt(0.975, df = 10)
+
+# For a test of h0: bj = 0 against h1: bj does not equal 0 at the 1% level with df = 38, find the critical value c (the positive one). (round to the hundredths)
+# Hint: a/w = 0.005 in each tail: qt(1 - alpha/2, df = ...) with alpha = 0.01.
+alpha = 0.01
+df = 38  
+cval = qt(1 - alpha/2, df = df)
+cval
+
+# An estimate is bjhat = -0.59 with se(bjhat) = 0.41. Find the t-statistic for testing h0: bj = -1. 
+# Hint: t = (bjhat - aj) / se(bjhat) with aj the value in h0. Watch the sign when aj is negative. 
+bjhat = -0.59
+se = 0.41
+aj = -1
+tstat = (bjhat - aj) / se
+tstat
+
+# With df = 60 and a = 0.05 the critical value is c = -1.67 against h1: bj < 0 and c = 2.00 against h1: bj does not equal 0. the t-statistic for h0: bj = 0 is t = -1.80. What do you conclude?
+# Hint: against h1: bj < 0 reject if t < c against h1: bj does not equal 0, reject if |t| > c
+reject h0 against h1: bj < 0, but fail to reject against h1: bj does not equal 0
+
+# With df = 40 and a = 0.05 the critical value is c = 1.68 against h1: bj > 0 and c = 2.02 against h1: bj does not equal 0. the t-statistic for h0: bj = 0 is t = -2.50. What do you conclude?
+# Hint: against h1: bj > 0 only a large positive t is evidence
+Fail to reject h0 against h1: bj > 0 but reject against h1: bj does not equal 0
+
+# With df = 100 the two-sided critical values are c = 1.98 at the 5% level and c = 2.63 at the 1% level. the t-statistic for H0: bj = 0 against H1: bj does not equal 0 is t = 2.30. Which statement is correct?
+# Hint: compare |t| with each critical value
+Bj is statistically significant at the 5% level but not at the 1% level
+
+# In some regression, you reject ho: bj = 0 in favor of h1: bj > 0 at the 1% level. Using the same t-statistic and df what happens at the 5% level?
+# Hint: in example 4.1, c = 2.33 at the 1% level and c = 1.65 at the 5% level.
+You also reject: the 5% critical value is smaller, so t > c1% implies t > c5%
+
+# A classmate tests h0: bj = 1 against h1: bj does not equal 1 by comparing the absolute value of the t value column of summary(reg)$coefficients with c. What is wrong?
+# Hint: what null hypothesis does R's t value column test?
+the t value column is bjhat/se(bjhat) which tests bj = 0. for bj = 1 they need t = (bjhat - 1)/se(bjhat)
+
+# At the 5% level you fail to reject h0: bj = 0 against h1: bj does not equal 0. What does this mean?
+# Hint: h0 is kept unless the data strongly contradict it
+The data do not give strong enough evidence, at the 5% level, that bj does not equal 0. bj could still be different from 0
+
+# Data: sleep75 (sleep = minutes of sleep at night per week; totwrk = minutes worked per week; educ = years of education; age = age in years). 
+# Run reg <- lm(sleep ~ totwrk + educ + age, data = sleep75). 
+# You want to test whether more education reduces sleep, holding work and age fixed: H0: beduc = 0 against H1: beduc < 0
+# Find the t-statistic for educ. (round to the hundredths)
+# Hint: summary(reg)$coefficients: which row is educ, and which column is the t value?
+library(wooldridge)
+data("sleep75")
+reg = lm(sleep ~ totwrk + educ + age, data = sleep75)
+teduc = summary(reg)$coefficients
+teduc
+= -1.89
+
+# Data: sleep75 (sleep = minutes of sleep at night per week; totwrk = minutes worked per week; educ = years of education; age = age in years). 
+# For the test in problem 14, find the critical value c at the 5% level. (round to the hundredths)
+# Hint: left tail c is negative. Use df = reg$df.residual.
+alpha = 0.05
+cval = qt(alpha, df = reg$df.residual)
+cval
+
+# Data: sleep75 (sleep = minutes of sleep at night per week; totwrk = minutes worked per week; educ = years of education; age = age in years). Use problems 14 and 15. The two-sided 5% critical value is qt(0.975, df = reg$df.residual) = 1.96. 
+# What do you conclude at the 5% level?
+# Hint: the same t can reject against one alternative and not the other.
+Reject H0 in favor of H1: beduc < 0 but fail to reject against h1: beduc does not equal 0
+
+# Data: discrim (each observation is a fast-food restaurant; psoda = price of a medium soda, in dollars; prpblck = proportion of the zip code’s population that is Black; income = median family income in the zip code, in dollars; prppov = proportion of the zip code’s population in poverty). Run reg <- lm(log(psoda) ~ prpblck + log(income) + prppov, data = discrim). 
+# Find the t-statistic for H0: bprpblck = 0. (round to the hundredths)
+# Hint: prpblck is the first independent variable.
+data("discrim")
+reg <- lm(log(psoda) ~ prpblck + log(income) + prppov, data = discrim)
+tprpblck = summary(reg)$coefficients
+tprpblck
+= 2.37
+
+# Data: discrim (each observation is a fast-food restaurant; psoda = price of a medium soda, in dollars; prpblck = proportion of the zip code’s population that is Black; income = median family income in the zip code, in dollars; prppov = proportion of the zip code’s population in poverty). 
+# For H0: bprpblck = 0 against H1: bprpblck does not equal 0, find the critical value c at the 1% level. (round to the hundredths)
+# Hint: two-sided, a = 0.01. Use df = reg$df.residual: some restaurants have missing values, so n is not nrow(discrim).
+alpha = 0.01
+cval = qt(1 - alpha/2, df = reg$df.residual)
+cval
+
+# Data: discrim (each observation is a fast-food restaurant; psoda = price of a medium soda, in dollars; prpblck = proportion of the zip code’s population that is Black; income = median family income in the zip code, in dollars; prppov = proportion of the zip code’s population in poverty). Use problems 17 and 18. The two-sided 5% critical value is c = 1.97. 
+# Which statement is correct?
+# Hint: compare |t| with each critical value.
+prpblck is statistically significant at the 5% level but not at the 1% levels
+
+# Data: hprice1 (price = house price in thousands of dollars; assess = the house’s assessed value for property tax, in thousands of dollars). Run reg <- lm(log(price) ~ log(assess), data = hprice1). If assessments are proportional to prices, a 1% higher assessed value goes with a 1% higher price, so b1 = 1. 
+# Find the t-statistic for h0: b1 = 1. (round to the hundredths)
+# Hint: the t value column tests b1 = 0. Build t from the estimate and the standard error. b1hat - 1 is only about 0.01, so keep at least four decimals of both.
+data("hprice1")
+reg = lm(log(price) ~ log(assess), data = hprice1)
+b1hat = coef(summary(reg))["log(assess)", "Estimate"]
+b1hat
+seb1 = coef(summary(reg))["log(assess)", "Std. Error"]
+seb1
+tstat = (b1hat - 1) / seb1
+tstat
+
+# Data: hprice1 (price = house price in thousands of dollars; assess = the house’s assessed value for property tax, in thousands of dollars). 
+# Use problem 20 to test h0: b1 = 1 against h1: b1 does not equal 1 at the 5% level, with c = 1.99. What do you conclude?
+# Hint: reject if |t| > c, with the t from problem 20.
+Fail to reject H0, because |t| < 1.99: the data are consistent with assessments proportional to prices.
+
+
+# ================== Problem Set 15 ===================
+# What is the p-value of a test of H0: bj = 0
+# Hint: think about which significance levels lead to rejecting H0
+The smallest significance level a at which we would reject H0
+
+# The two-sided p value for Ho: bj = 0 is p = 0.02. What do you conclude?
+# Hint: given p: reject H0 if a > p; fail to reject if a < or equal to p
+Reject H0 at the 5% level, but not at the 1% level
+
+# A wage regression reports (two-sided p-values for H0: bj = 0 in the last column):
+      Estimate	Std. Error	t value	Pr(>|t|)
+educ	0.0830	0.0070	11.86	< 0.001
+exper	0.0120	0.0047	2.55	0.011
+tenure	0.0090	0.0045	2.00	0.046
+female	-0.0400	0.0340	-1.18	0.240
+# Which variables are statistically significant at the 5% level but not at the 1% level?
+# Hint: compare each p with 0.05 and with 0.01
+exper and tenure
+
+# In any regression, how does the 99% confidence interval for bj compare with the 95% confidence interval?
+# Hint: the CI is bjhat +- c * se(bjhat) with c = qt(1 - alpha/2, df). What is alpha for a 99% CI?
+It is wider, because c = qt(0.995, df) is larger than qt(0.975, df)
+
+# The two-sided p-value for H0: bj = 0 is p = 0.03. Does 0 lie in the 95% confidence interval for bj? In the 99% confidence interval?
+# Hint: a 95% CI goes with a = 0.05 and 99% CI with a = 0.01 is in the CI exactly when we fail to reject H0: bj = 0 at that level
+0 is not in the 95% interval, but it is in the 99% interval. 
+
+# An estimate is bjaht = 0.02 with se(bjhat) = 1.11, from a regression with df = 33. Find the upper bound of the 95% confidence interval for bj. 
+# Hint: c = qt(0.975, df = ....), then bjaht + c * se(bjhat). With this few df, 1.96 is not close enough
+bhat = 0.02
+se = 1.11
+df = 33
+cval = qt(0.975, df = df)
+upper = bhat + cval * se
+upper
+lower = bhat - cval * se
+
+# The 95% confidence interval for bj is [-0.30, 0.10]. Which conclusions about two-sided tests at the 5% level are correct? 
+# Hint: aj in the CI --> fail to reject H0: bj = aj; not in the CI --> reject
+Fail to reject h0: bj = 0; reject h0: bj = 0.2
+
+# The 99% confidence interval for bj is [-0.05, 0.40]. WHich conclusion about H0: bj = 0 against H1: bj does not equal 0 follows from this interval?
+# Hint: a(1 - a) * 100% CI gives the two-sided test at significance level a
+Fail to reject H0 at the 1% level
+
+# Data: ceosal2 (salary = 1990 CEO compensation in thousands of dollars; sales = firm sales in millions of dollars; mktval = market value of the firm in millions of dollars; ceoten = years as CEO of the company). Run reg <- lm(log(salary) ~ log(sales) + log(mktval) + ceoten, data = ceosal2). 
+# Find the two-sided p-value for H0: blog(mktval) = 0. (round to the hundredths)
+# Hint: summary(reg)$coefficients: which column holds the p-value?
+data(ceosal2)
+reg <- lm(log(salary) ~ log(sales) + log(mktval) + ceoten, data = ceosal2)
+coefs = summary(reg)$coefficients
+coefs
+coefs["log(mktval)", 4]
+0.03
+
+# Data: ceosal2 (salary = 1990 CEO compensation in thousands of dollars; sales = firm sales in millions of dollars; mktval = market value of the firm in millions of dollars; ceoten = years as CEO of the company). 
+# Using problem 9, what do you conclude about H0: blog(mktval) = 0 against a two-sided alternative?
+# Hint: reject H0 if a > p.
+Reject at the 5% level, but not at the 1% level
+
+# Data: ceosal2 (salary = 1990 CEO compensation in thousands of dollars; sales = firm sales in millions of dollars; mktval = market value of the firm in millions of dollars; ceoten = years as CEO of the company). Run confint(reg, level = 0.99). 
+# What does the 99% confidence interval for blog(mktval) say about H0: blog(mktval) = 0?
+# Hint: is 0 in the interval? A 99% CI gives the two-sided test at the 1% level.
+0 is in the interval: fail to reject H0 at the 1% level, which matches problem 10
+
+# Data: ceosal2 (salary = 1990 CEO compensation in thousands of dollars; sales = firm sales in millions of dollars; mktval = market value of the firm in millions of dollars; ceoten = years as CEO of the company). 
+# In the same regression, blog(sales) is the elasticity of salary with respect to sales. 
+# Find the t-statistic for H0: blog(sales) = 0.2. (round to the hundredths)
+# Hint: t = (bhat - 0.2) / se(bhat) . The t value column tests b = 0.
+(coef(reg)["log(sales)"] - 0.2) / coef(summary(reg))["log(sales)" , "Std. Error"]
+
+# Data: ceosal2 (salary = 1990 CEO compensation in thousands of dollars; sales = firm sales in millions of dollars; mktval = market value of the firm in millions of dollars; ceoten = years as CEO of the company). 
+# Find the two-sided p-value for the test in problem 12. (round to the hundredths)
+# Hint: 2 * (1 - pt(abs(t), df = reg$df.residual)), with the t from problem 12. The Pr(>|t|) column tests b = 0.
+tstat = (coef(reg)["log(sales)"] - 0.2) / coef(summary(reg))["log(sales)" , "Std. Error"]
+2 * (1 - pt(abs(tstat), df = reg$df.residual))
+
+# Data: ceosal2 (salary = 1990 CEO compensation in thousands of dollars; sales = firm sales in millions of dollars; mktval = market value of the firm in millions of dollars; ceoten = years as CEO of the company). Run confint(reg, level = 0.95). 
+# Find the lower bound of the 95% confidence interval for blog(sales). (round to the hundredths)
+# Hint: confint(reg, level = 0.95): one row per coefficient. Is 0.2 inside the interval? Compare with problem 13.
+reg = lm(log(salary) ~ log(sales) + log(mktval) + ceoten, data = ceosal2)
+ci = confint(reg, level = 0.95)
+ci
+lower = ci["log(sales)", 1]
+upper = ci["log(sales)", 2]
+lower

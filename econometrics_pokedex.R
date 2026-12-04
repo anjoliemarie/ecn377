@@ -217,7 +217,327 @@ coef(lm(bwght ~ faminc, data = bwght))["faminc"]*15 # By how many ounces does pr
 
 # ==========================================================================================
 
+## =============== EXAM 2 QUESTIONS ===================
+# A researcher draws a random sample and computes the sample mean Y_bar to 
+# estimate the population mean mu_Y. Which statement is correct?
+# ANS: "Y_bar is a random variable that changes from sample to sample, while mu_Y is a fixed number."
 
+# Question 2:
+# A regression gives price_hat = 40 + 15 * log(sqrft), with price in 
+# thousands of dollars. What does the 15 mean?
+# ANS: "A 1% rise in square footage is associated with a rise of about 0.15 (thousand dollars) in the predicted price."
+
+# Question 3:
+# A regression gives log(salary)_hat = 4.6 + 0.31 log(sales). What does the 0.31 mean?
+# ANS: "A 1% rise in sales is associated with a rise of about 0.31% in predicted salary."
+
+# Question 4:
+# Under MLR1–MLR4, OLS is unbiased: E[beta_hat_1] = beta_1. What does this mean?
+# ANS: "If we drew many samples and computed beta_hat_1 in each, the estimates would average out to beta_1."
+
+# Question 5:
+# Under MLR1-MLR5, and holding everything else fixed, which changes make Var(beta_hat_j) larger? Select all that apply.
+# ANS:
+# "A larger error variance sigma^2",
+# "X_j more strongly related to the other independent variables (R_j^2 closer to 1)",# "Less variation in X_j (a smaller SST_j)"
+
+# Question 6:
+# A regression gives colGPA_hat = 1.29 + 0.0094 ACT + 0.453 hsGPA. What does the 0.453 mean?
+# ANS: "One more point of high-school GPA is associated with a rise of 
+# 0.453 in predicted college GPA, holding ACT fixed."
+
+# Question 7:
+# Which of these regressions violates MLR3 (no perfect collinearity), so that OLS cannot estimate it?
+# ANS: "savings on food spending, nonfood spending and total spending, where total spending = food + nonfood for everyone"
+
+# Question 8:
+# In score = beta_0 + beta_1 classsize + U, family income is part of the error U. 
+# Family income raises test scores and is correlated with class size. Which statement is correct?
+# ANS: "MLR4 fails (E[U | classsize] != 0), so class size is endogenous."
+
+# Question 9:
+# A researcher regresses house price on the number of bedrooms, leaving out square footage. 
+# Bigger houses sell for more, and houses with more bedrooms tend to be bigger. The simple-regression slope on bedrooms is most likely:
+# ANS: <- "biased upward"
+
+# Question 10:
+# Under MLR1-MLR5, the Gauss-Markov theorem says the OLS estimators are BLUE. What does "Best" mean here?
+# ANS: "OLS has the smallest variance among all linear unbiased estimators."
+
+# Question 11:
+# In log(wage) = beta_0 + beta_1 educ + beta_2 exper + beta_3 tenure + U, you want se(beta_hat_3), the standard error of the tenure coefficient. Which regression gives R_j^2 in se(beta_hat_j) = sigma_hat / sqrt(SST_j * (1 - R_j^2))?
+# ANS: "The regression of tenure on educ and exper: lm(tenure ~ educ + exper)"
+
+# Question 12:
+# A random variable X takes the values 2, 8 and 11 with probabilities 0.4, 0.5 and 0.1.
+# Find Var(X). Hint: Var(X) = E(X^2) - (E(X))^2.
+x <- c(2, 8, 11)
+p <- c(0.4, 0.5, 0.1)
+e_x <- sum(x * p)
+e_x2 <- sum((x^2) * p)
+var_x <- e_x2 - (e_x)^2
+var_x
+
+# Question 13:
+# Find the sample standard deviation of x = (17, 1, 2, 6, 19).
+x <- c(17, 1, 2, 6, 19)
+sd_x <- sd(x)
+sd_x # 8.46
+
+# Question 14:
+# A regression of salary (in thousands of dollars) on return on equity, roe, 
+# measured in percent (so 15 means 15%), has slope 29.61. 
+# If roe were measured as a decimal instead (so 0.15 means 15%), what would the slope be?
+slope_percent <- 29.61
+# Dividing roe by 100 multiplies the slope by 100
+slope_decimal <- slope_percent * 100
+slope_decimal
+
+# Question 15:
+# A log-level regression gives log(y)_hat = 2.5 + 0.039 x.
+# By about what percent does predicted y change when x rises by 1? (Give a percent.)
+beta_1 <- 0.039
+delta_x <- 1
+pct_change_y <- (beta_1 * delta_x) * 100
+pct_change_y
+
+# Question 16:
+# A log-log regression gives log(y)_hat = 5.5 + 0.25 log(x).
+# By about what percent does predicted y change when x rises by 12%? (Give a percent.)
+# Hint: in a log-log model the slope is an elasticity.
+beta_1 <- 0.25
+pct_change_x <- 12
+pct_change_y2 <- beta_1 * pct_change_x
+pct_change_y2
+
+# Question 17:
+# A simple regression on n = 31 observations has sigma_hat = 9.2, 
+# and the sample standard deviation of X is S_X = 0.5. Find the standard error se(beta_hat_1). 
+# Hint: SST_X = (n - 1) * S_X^2.
+n <- 31
+sigma_hat <- 9.2
+s_x <- 0.5
+sst_x <- (n - 1) * (s_x^2)
+se_beta_1 <- sigma_hat / sqrt(sst_x)
+se_beta_1
+
+# Question 18:
+# Under MLR1–MLR5, a regression has sd(beta_hat_1) = 5.48.
+# If the sample were approximately 5 times as large, with SST_1 5 times as large 
+# and R_1^2 unchanged, what would sd(beta_hat_1) be?
+sd_beta_1_old <- 5.48
+# Since sd(beta_hat_1) = sigma / sqrt(SST_1 * (1 - R_1^2)), multiplying SST_1 by 5 divides sd(beta_hat_1) by sqrt(5)
+sd_beta_1_new <- sd_beta_1_old / sqrt(5)
+sd_beta_1_new
+
+# Question 19:
+# A multiple regression gives y_hat = 3 + 1.9 x_1 + 2.4 x_2.
+# Find the predicted value y_hat at x_1 = 5 and x_2 = 7.
+x_1 <- 5
+x_2 <- 7
+y_hat <- 3 + 1.9 * x_1 + 2.4 * x_2
+y_hat
+
+# Question 20:
+# A multiple regression gives y_hat = 7 + 2.3 x_1 - 1.8 x_2.
+# If x_1 rises by 5 and x_2 rises by 4, by how much does y_hat change?
+beta_1 <- 2.3
+beta_2 <- -1.8
+delta_x1 <- 5
+delta_x2 <- 4
+delta_y_hat <- beta_1 * delta_x1 + beta_2 * delta_x2
+delta_y_hat
+
+# Question 21:
+# A regression gives log(y)_hat = 1.5 + 0.048 x_1 - 0.035 x_2.
+# If x_1 rises by 3 and x_2 rises by 3, by about what percent does predicted y change? (Give a percent; it can be negative.)
+beta_1 <- 0.048
+beta_2 <- -0.035
+delta_x1 <- 3
+delta_x2 <- 3
+pct_change_y3 <- (beta_1 * delta_x1 + beta_2 * delta_x2) * 100
+pct_change_y3
+
+# Question 22:
+# A multiple regression gives y_hat = 7.3 + 1.6 x_1 - 1.7 x_2.
+# The sample means of the independent variables are x_bar_1 = 13.8 and x_bar_2 = 5.1.
+# What is the sample mean y_bar?
+x_bar_1 <- 13.8
+x_bar_2 <- 5.1
+# Since the OLS regression plane passes through the sample means:
+y_bar <- 7.3 + 1.6 * x_bar_1 - 1.7 * x_bar_2
+y_bar
+
+# Question 23:
+# The simple regression of Y on X_1 gives beta_tilde_1 = 0.58.
+# The multiple regression of Y on X_1 and X_2 gives beta_hat_2 = -0.42,
+# and the slope from regressing X_2 on X_1 is delta_tilde_1 = -0.63.
+# Find the multiple-regression slope beta_hat_1. (round to the hundredths)
+# Hint: formula (3.23).
+beta_tilde_1 <- 0.58
+beta_hat_2 <- -0.42
+delta_tilde_1 <- -0.63
+# Formula (3.23): beta_tilde_1 = beta_hat_1 + beta_hat_2 * delta_tilde_1
+# Solving for beta_hat_1:
+beta_hat_1 <- beta_tilde_1 - (beta_hat_2 * delta_tilde_1)
+beta_hat_1
+
+# Question 24:
+# In the population, wage = beta_0 + beta_1 educ + beta_2 ability + U, where ability is an index score, and beta_2 = 9.24.
+# You omit ability and regress wage on educ alone. The slope from regressing ability on educ is delta_tilde_1 = 0.77.
+# What is the bias of the simple-regression slope on educ, Bias(beta_tilde_1) = E(beta_tilde_1) - beta_1? 
+beta_2 <- 9.24
+delta_tilde_1 <- 0.77
+# Omitted variable bias formula: Bias(beta_tilde_1) = beta_2 * delta_tilde_1
+bias_beta_tilde_1 <- beta_2 * delta_tilde_1
+bias_beta_tilde_1
+
+# Question 25:
+# A multiple regression with K = 3 independent variables, estimated on n = 58 observations, has SSR = 2,041.
+# Find the standard error of the regression, sigma_hat.
+# Hint: df = n - K - 1.
+n <- 58
+k <- 3
+ssr <- 2041
+df <- n - k - 1
+sigma_hat <- sqrt(ssr / df)
+sigma_hat
+
+# Question 26:
+# A multiple regression has sigma_hat = 23.2. For the independent variable X_j, SST_j = 45,
+# and regressing X_j on the other independent variables gives R_j^2 = 0.65.
+# Find se(beta_hat_j).
+sigma_hat <- 23.2
+sst_j <- 45
+r_j2 <- 0.65
+# Formula: se(beta_hat_j) = sigma_hat / sqrt(SST_j * (1 - R_j^2))
+se_beta_j <- sigma_hat / sqrt(sst_j * (1 - r_j2))
+se_beta_j
+
+# Question 27:
+# Data: hprice1 (price = house price in thousands of dollars; sqrft = size of the house in square feet).
+# What is the sample mean house price? 
+library(wooldridge)
+data(hprice1)
+mean_price <- mean(hprice1$price)
+mean_price
+
+# Question 28:
+# Data: wage1 (wage = average hourly earnings in dollars; female = 1 for women, 0 for men).
+# What is the sample mean hourly wage among women (female = 1)?
+library(wooldridge)
+data(wage1)
+mean_wage_women <- mean(wage1$wage[wage1$female == 1])
+round(mean_wage_women, 2) # 4.59
+
+# Question 29:
+# Data: hprice1 (price = house price in thousands of dollars; sqrft = size of the house in square feet).
+# What is the sample standard deviation of sqrft? 
+library(wooldridge)
+data(hprice1)
+sd_sqrft <- sd(hprice1$sqrft)
+round(sd_sqrft, 2) # 577.19
+
+# Question 30:
+# Data: ceosal1 (salary = CEO's 1990 salary in thousands of dollars; sales = firm sales in millions of dollars).
+# Regress log(salary) on log(sales). By about what percent does predicted salary change when sales rise by 3%?
+# (Give a percent, using the approximation from class. Use the unrounded coefficients from R)
+library(wooldridge)
+data(ceosal1)
+reg <- lm(log(salary) ~ log(sales), data = ceosal1)
+beta_1 <- coef(reg)["log(sales)"]
+pct_change_salary <- beta_1 * 3
+pct_change_salary
+
+# Question 31:
+# Data: gpa1 (colGPA = college GPA; ACT = ACT score; hsGPA = high-school GPA).
+# Regress colGPA on ACT and hsGPA. What is the predicted college GPA of a student 
+# with an ACT score of 25 and a high-school GPA of 3.6?
+# (Use the unrounded coefficients from R)
+library(wooldridge)
+data(gpa1)
+reg <- lm(colGPA ~ ACT + hsGPA, data = gpa1)
+pred_colGPA <- predict(reg, newdata = data.frame(ACT = 25, hsGPA = 3.6))
+pred_colGPA
+
+# Question 32:
+# Data: wage1 (wage = average hourly earnings in dollars; educ = years of education; 
+# exper = years of experience; numdep = number of dependents).
+# Regress log(wage) on educ, exper and numdep. How many degrees of freedom does this regression have?
+library(wooldridge)
+data(wage1)
+reg <- lm(log(wage) ~ educ + exper + numdep, data = wage1)
+df.residual(reg) # 522
+
+# Question 33:
+# Data: wage1 (wage = average hourly earnings in dollars; educ = years of education; exper = years of experience; numdep = number of dependents).
+# Using the same regression of log(wage) on educ, exper and numdep, 
+# what is the predicted hourly wage, in dollars, of a worker with educ = 8, exper = 11 and numdep = 2?
+# (Use the unrounded coefficients from R)
+# Hint: use the exponential function, and don't round in R.
+library(wooldridge)
+data(wage1)
+reg <- lm(log(wage) ~ educ + exper + numdep, data = wage1)
+pred_log_wage <- predict(reg, newdata = data.frame(educ = 8, exper = 11, numdep = 2))
+pred_wage <- exp(pred_log_wage)
+pred_wage
+
+# Question 34:
+# Data: wage1 (wage = average hourly earnings in dollars; educ = years of education; 
+# exper = years of experience; numdep = number of dependents).
+# Using the same regression of log(wage) on educ, exper and numdep, by about what percent does 
+# predicted wage change when education rises by 3 years and experience rises by 3 years, holding numdep fixed?
+# (Give a percent, using the approximation from class. Use the unrounded coefficients from R)
+library(wooldridge)
+data(wage1)
+reg <- lm(log(wage) ~ educ + exper + numdep, data = wage1)
+beta_educ <- coef(reg)["educ"]
+beta_exper <- coef(reg)["exper"]
+pct_change_wage <- (beta_educ * 3 + beta_exper * 3) * 100
+pct_change_wage
+
+# Question 35:
+# Data: wage2 (wage = monthly earnings in dollars; educ = years of education; exper = years of experience; IQ = IQ score).
+# The simple regression of wage on educ leaves out IQ. Run the multiple regression lm(wage ~ educ + IQ, data = wage2)
+# and the regression of the omitted variable on the included one, lm(IQ ~ educ, data = wage2).
+# Compute beta_hat_2 * delta_tilde_1: the IQ coefficient from the multiple regression times the educ slope from the second regression.
+library(wooldridge)
+data(wage2)
+reg_mult <- lm(wage ~ educ + IQ, data = wage2)
+reg_aux <- lm(IQ ~ educ, data = wage2)
+beta_hat_2 <- coef(reg_mult)["IQ"]
+delta_tilde_1 <- coef(reg_aux)["educ"]
+bias <- beta_hat_2 * delta_tilde_1
+bias
+
+# Question 36:
+# Data: wage2 (wage = monthly earnings in dollars; educ = years of education; exper = years of experience; IQ = IQ score).
+# Run reg <- lm(wage ~ educ + exper + IQ, data = wage2).
+# Compute the standard error of the regression, sigma_hat = sqrt(SSR / (n - K - 1)). (round to the hundredths)
+library(wooldridge)
+data(wage2)
+reg <- lm(wage ~ educ + exper + IQ, data = wage2)
+# Method 1: Directly using sigma()
+sigma_hat <- sigma(reg)
+sigma_hat
+# Method 2: Manually using residuals and degrees of freedom
+ssr <- sum(resid(reg)^2)
+df <- df.residual(reg)
+sigma_hat <- sqrt(ssr / df)
+sigma_hat
+
+# Question 37:
+# Data: wage2 (wage = monthly earnings in dollars; educ = years of education; exper = years of experience; IQ = IQ score).
+# For the same regression reg with X_j = educ, find R_j^2, the R^2 that enters 
+# se(beta_hat_j) = sigma_hat / sqrt(SST_j * (1 - R_j^2)).
+library(wooldridge)
+data(wage2)
+# Regress X_j (educ) on the other independent variables (exper and IQ)
+reg_aux <- lm(educ ~ exper + IQ, data = wage2)
+r_j2 <- summary(reg_aux)$r.squared
+r_j2
+
+#=============================================
 ## Percent change vs percentage-point change
 old <- 4.2
 new <- 5.1
@@ -1330,14 +1650,25 @@ tstat
 
 # With df = 60 and a = 0.05 the critical value is c = -1.67 against h1: bj < 0 and c = 2.00 against h1: bj does not equal 0. the t-statistic for h0: bj = 0 is t = -1.80. What do you conclude?
 # Hint: against h1: bj < 0 reject if t < c against h1: bj does not equal 0, reject if |t| > c
+t = -1.80
+df = 60
+pt(t, df) # one-sided p, < 0.05, reject
+2 * pt(-abs(t), df) # two sided p > 0.05, fail to reject
 reject h0 against h1: bj < 0, but fail to reject against h1: bj does not equal 0
+
 
 # With df = 40 and a = 0.05 the critical value is c = 1.68 against h1: bj > 0 and c = 2.02 against h1: bj does not equal 0. the t-statistic for h0: bj = 0 is t = -2.50. What do you conclude?
 # Hint: against h1: bj > 0 only a large positive t is evidence
 Fail to reject h0 against h1: bj > 0 but reject against h1: bj does not equal 0
+t = -2.5
+t > 1.68 # False -> fail to reject H0 against h1: bj > 0
+abs(t) > 2.02 # True -> reject H0 against h1: bj != 0
 
 # With df = 100 the two-sided critical values are c = 1.98 at the 5% level and c = 2.63 at the 1% level. the t-statistic for H0: bj = 0 against H1: bj does not equal 0 is t = 2.30. Which statement is correct?
 # Hint: compare |t| with each critical value
+t = 2.30
+abs(t) > 1.98 # true -> reject H0 at 5% level
+abs(t) > 2.63 # false -> fail to reject h0 at 1% level
 Bj is statistically significant at the 5% level but not at the 1% level
 
 # In some regression, you reject ho: bj = 0 in favor of h1: bj > 0 at the 1% level. Using the same t-statistic and df what happens at the 5% level?
@@ -1414,6 +1745,16 @@ tstat
 # Hint: reject if |t| > c, with the t from problem 20.
 Fail to reject H0, because |t| < 1.99: the data are consistent with assessments proportional to prices.
 
+## ---- Example 4.5 again: hprice2 ----
+data("hprice2")
+reg <- lm(log(price) ~ log(nox) + log(dist) + rooms + stratio, data = hprice2)
+reg
+alpha = 0.05
+ci <- confint(reg, level = 1-alpha)          # 95% CI for every coefficient   (hint: confint(reg, level = ...))
+ci
+## Is -1 inside the log(nox) CI? Reject H0: beta = -1 at 5%?   ANSWER: FTR 
+## Is 0 inside? Reject H0: beta = 0 at 5%?                     ANSWER: REJECT
+
 
 # ================== Problem Set 15 ===================
 # What is the p-value of a test of H0: bj = 0
@@ -1422,6 +1763,10 @@ The smallest significance level a at which we would reject H0
 
 # The two-sided p value for Ho: bj = 0 is p = 0.02. What do you conclude?
 # Hint: given p: reject H0 if a > p; fail to reject if a < or equal to p
+p = 0.02
+a = c(0.10, 0.05, 0.01)
+decision = ifelse(a > p, "Reject H0","Fail to reject H0")
+data.frame(alpha = a, pvalue = p, decision = decision)
 Reject H0 at the 5% level, but not at the 1% level
 
 # A wage regression reports (two-sided p-values for H0: bj = 0 in the last column):
@@ -1437,11 +1782,19 @@ exper and tenure
 # In any regression, how does the 99% confidence interval for bj compare with the 95% confidence interval?
 # Hint: the CI is bjhat +- c * se(bjhat) with c = qt(1 - alpha/2, df). What is alpha for a 99% CI?
 It is wider, because c = qt(0.995, df) is larger than qt(0.975, df)
+df = c(10,30,100,1000)
+c95 = qt(1 - 0.05/2, df)
+c99 = qt(1 - 0.01/2, df)
+c95
+c99
 
 # The two-sided p-value for H0: bj = 0 is p = 0.03. Does 0 lie in the 95% confidence interval for bj? In the 99% confidence interval?
 # Hint: a 95% CI goes with a = 0.05 and 99% CI with a = 0.01 is in the CI exactly when we fail to reject H0: bj = 0 at that level
 0 is not in the 95% interval, but it is in the 99% interval. 
-
+p = 0.03
+levels = c("95 CI" = 0.05, "99 CI" = 0.01)
+zeroinci = levels <= p
+data.frame(interval = names(levels), alpha = levels, pvalue = p, decision = ifelse(levels > p, "Reject H0", "Fail to reject H0"), zeroinci = zeroinci, row.names = NULL)
 # An estimate is bjaht = 0.02 with se(bjhat) = 1.11, from a regression with df = 33. Find the upper bound of the 95% confidence interval for bj. 
 # Hint: c = qt(0.975, df = ....), then bjaht + c * se(bjhat). With this few df, 1.96 is not close enough
 bhat = 0.02
@@ -1455,10 +1808,15 @@ lower = bhat - cval * se
 # The 95% confidence interval for bj is [-0.30, 0.10]. Which conclusions about two-sided tests at the 5% level are correct? 
 # Hint: aj in the CI --> fail to reject H0: bj = aj; not in the CI --> reject
 Fail to reject h0: bj = 0; reject h0: bj = 0.2
+-0.30 < 0 & 0 < 0.10 # True -> fail to reject h0: bj = 0
+-0.30 < 0.2 & 0.2 < 0.1 # false -> reject h0: bj = 0.2
 
 # The 99% confidence interval for bj is [-0.05, 0.40]. WHich conclusion about H0: bj = 0 against H1: bj does not equal 0 follows from this interval?
 # Hint: a(1 - a) * 100% CI gives the two-sided test at significance level a
 Fail to reject H0 at the 1% level
+lower = -0.05
+upper = 0.40
+dplyr::between(0, lower, upper) # TRUE -> Fail to reject
 
 # Data: ceosal2 (salary = 1990 CEO compensation in thousands of dollars; sales = firm sales in millions of dollars; mktval = market value of the firm in millions of dollars; ceoten = years as CEO of the company). Run reg <- lm(log(salary) ~ log(sales) + log(mktval) + ceoten, data = ceosal2). 
 # Find the two-sided p-value for H0: blog(mktval) = 0. (round to the hundredths)
@@ -1473,11 +1831,19 @@ coefs["log(mktval)", 4]
 # Data: ceosal2 (salary = 1990 CEO compensation in thousands of dollars; sales = firm sales in millions of dollars; mktval = market value of the firm in millions of dollars; ceoten = years as CEO of the company). 
 # Using problem 9, what do you conclude about H0: blog(mktval) = 0 against a two-sided alternative?
 # Hint: reject H0 if a > p.
+reg <- lm(log(salary) ~ log(sales) + log(mktval) + ceoten, data = ceosal2)
+p = summary(reg)$coefficients["log(mktval)", 4]
+p < 0.05 # true -> reject H0 at 5%
+p < 0.01 # false -> fail to reject h0 at 1%
 Reject at the 5% level, but not at the 1% level
+
 
 # Data: ceosal2 (salary = 1990 CEO compensation in thousands of dollars; sales = firm sales in millions of dollars; mktval = market value of the firm in millions of dollars; ceoten = years as CEO of the company). Run confint(reg, level = 0.99). 
 # What does the 99% confidence interval for blog(mktval) say about H0: blog(mktval) = 0?
 # Hint: is 0 in the interval? A 99% CI gives the two-sided test at the 1% level.
+ci = confint(reg, level = 0.99)["log(mktval)",]
+ci
+ci[1] < 0 and 0 < ci[2] # true -> 0 is in the CI -> fail to reject at 1%
 0 is in the interval: fail to reject H0 at the 1% level, which matches problem 10
 
 # Data: ceosal2 (salary = 1990 CEO compensation in thousands of dollars; sales = firm sales in millions of dollars; mktval = market value of the firm in millions of dollars; ceoten = years as CEO of the company). 
@@ -1501,3 +1867,191 @@ ci
 lower = ci["log(sales)", 1]
 upper = ci["log(sales)", 2]
 lower
+
+
+# ============ Exam 3 Extra Credit =============
+# Which of the following best describes the OLS criterion for fitting a line to a set of data?
+Minimize the sum of the squared differences between the actual values of y and fitted values of y
+
+# Which of the following is the correct interpretation of a slope coefficient in a simple linear regression?
+The slope coefficient shows the average (expected) change in Y for a one-unit change in X
+
+# Suppose the correlation coefficient between X and Y is -0.90. What does this imply about the relationship between X and Y?
+There is a strong inverse relationship between X and Y
+
+# Using a random sample of 1,000 households, you estimate a linear regression model where the dependent variable is consumption spending and the independent variables are income and marital status. The p-value on the income variable is 0.001 and the p-value on the marital status variable is 0.025. Which of the following are correct? Select all that apply. 
+Income is statistically significant at the 10% level and marital status is significant at the 25% level
+Income is statistically significant at the 1% level and marital status is significant at the 5% level
+
+# Which of the following is the best description of heteroskedasticity?
+Heteroskedasticity occurs when the variance of the error term (Ui) is not constant
+
+#======= Two-sided t-tests =========
+H0: bj = 0
+b1: bj does not equal 0 (xj has nonzero cp effect only)
+Intuition: under H0 tbjhat ~ tdf stays near 0
+under h1: tbjhat far from zero -> positive if bj > 0, negative if bj < 0
+so use absolute value
+reject H0 if |tbjhat\ > c
+leval a: split it, a/2 in each tail of tdf
+(ex. a = 0.05, 0.025 in eahc tail)
+c = (1-a/2) * 100th percentile of tdf (ex a = 0.05 at 97.5th percentile)
+
+Steps:
+  1. Estimate MLR model, get tbjhat
+2. Get c using above
+  In R: c = qt(1 - alpha/2, df = n - K - 1)
+3. Reject H0 if |tbjhat| > c
+  otherwise, fail to reject H0
+  
+Ex. use gpa1 to estimate
+colgpa = b0hat + b1hat * hsGPA + b2hat * ACT + b3hat * skipped
+a = 0.05
+H0: b3 = 0
+h1: b3 does not equal 0
+c = qt(1 - alpha/2, df = nrow(gpa1) - 3 - 1) = 1.98
+tb3hat = s[4,3] = -3.197
+rject H0
+"effect of skipping is significant at 5% level"
+
+
+
+#============= One-sided t-tests ===========
+recall: reject H0: bj = 0 in favor
+  H1: bj > 0 if tbjhat > c
+  critical value: c = (1-a) * 100th percentile of tdf
+  (eg. a = 0.05, the 95th percentile) so probability of rejecting H0 when H0 is true is alpha
+Steps: H1: bj > 0
+1. estimate MLR model, compute tbjhat = bjhat / se(bjhat)
+2. c = qt(1 - alpha, df = n - K -1)
+3. tbjhat > c: reject H0 in favor of h1
+  other: fail to reject H0
+
+ex 4.1 (wage1)
+log(wage) = b0hat + b1hat * educ + b2hat * exper + b3hat * tenure
+h0: b2 = 0
+b1: b2 > 0
+1. tb2hat = b2hat / se(b2hat) = 2.39
+2. (a = 0.05) c = 1.65
+   (a = 0.01) c = 2.33
+3. Reject/FTR
+  (a = 0.05)  2.39 > 1.65 reject H0
+  (a = 0.01)  2.39 > 2.33 reject H0
+B2 is statistically significant at 1% level exper has a positive cp effect on wage in population, significant @ 1% level
+
+the other direction: h1: bj < 0 the mirror image. reject h0 if tbjhat < c , c = a * 100th percentile of tdf (negative)
+Steps: 
+  1. same
+  2. c = qt(alpha, df = n - k - 1)
+  3. reject H0 if tbjhat < c
+ex 4.2 (meap)
+Do smaller schools do better, cp?
+  math10 = b0hat + b1hat * totcomp + b2hat * staff + b3hat * enroll
+h0: b3 = 0
+h1: b3 < 3
+1. tbjhat = -0.918
+c = -1.65
+tbjhat > c, FTR h0
+Not enough evidence that enroll has negative cp effect on math10
+
+# ======== P-values =======
+# How to get 2 tailed p values
+(for H0: bj = aj vs h1: bj does not equal aj)
+1. get tbjhat = (bjhat - aj)/ se(bjhat)
+2. use the command
+  2 * (1 - pt(abs(tval), df = n - k - 1))
+For aj = 0, R reports it (4th column of summary reg$coefficients)
+
+
+# ======== Confidence Intervals ======
+H1: bj does not equal aj, then:
+  if aj is in (1-a) * 100% CI --> fail to reject H0
+If aj is not in CI --> reject H0
+
+# ============ Study Guide Exam 3 =============
+# foundations and simple regression
+Expected value and variance from a probability table; sample mean, variance and standard deviation, including the
+mean within a group (mean(wage1$wage[wage1$female == 1]))
+
+Simple regression: OLS estimates, fitted values and residuals, predicted changes, and R2
+
+# Functional form and multiple regression
+Rescaling Y or X; log-level (%∆Y = β1 · 100% · ∆X) and log-log (an elasticity) models; exp() turns a predicted log(y)
+back into y.
+
+Unbiasedness: across many samples, ˆβ1 averages out to β1. In simple regression, Var( ˆβ1) = σ2/SSTX with SSTX = (n − 1)S2X , and a sample k times as large divides the standard deviation by √k
+
+Each slope is a ceteris paribus effect. Predictions and predicted changes with several variables
+
+The OLS line passes through the point of means; the residuals average to zero and are uncorrelated with each Xj 
+
+MLR1–MLR4 and unbiasedness (Theorem 3.1). How MLR3 (no perfect collinearity) and MLR4 can fail
+
+# Variances, standard errors, and Gauss-markov
+var(bjhat) = sigma^2/[sstj(1 - rj2)]
+
+df = n - k - 1
+
+sigma2hat = SSR/df
+
+se(bjhat) = sigmahat / sqrt(sstj(1 - rj2))
+gauss-markot
+under mlr1-5, ols is blue
+
+# The sampling distribution of OLS
+we use se because we do not know sd(bjhat)
+
+the t-statistic tbjhat = bjhat/se(bjhat) tells us how far bjhat is from 0
+
+# one-sided tests
+compute t; find the critical value c; compare. Examples 4.1 (wage1) and 4.2 (meap93). “Statistically
+significant at the 1% level
+
+# two-sided tests and other hypothesis 
+h1: bj != 0: tbjhat is far from 0 under h1, of either sign. reject if |tbjhat| > c with a/2 in each tail
+
+under h0 the t-statistics pile up around 0; under an alternative they drift away from 0, more so as n grows
+
+h0: bj = aj uses tbjhat = (bjhat - aj)/se(bjhat) with the same steps. 
+
+the t value column of summary() tests bj = 0 only
+
+# p-values and confidence intervals
+the p-value is the smallest significance level at which we would reject h0. reject if a > p. small p-values are evidence against h0
+
+for aj = 0, p is the pr(>|t|) column. otherwise: t = (bjhat - aj)/se, then p = 2*(1 - pt(abs(t), df = reg$df.residual))
+
+A (1-a)CI is bjhat +- c * se(bjhat), c = qt(1 - alpha/2, df)
+
+in r, confint(reg, level = 0.95)
+
+why a 99% CI is wider than a 95% CI
+
+aj in the 95% CI -> fail to reject h0: bj = aj at 5% not in it -> reject
+
+one CI gives the outcome of the test for every aj
+
+a p-value tells you whether 0 is in the CI, and vcse versa
+
+# Which critical value?
+h1       reject h0 if   c in r
+bj > aj  t > c  qt(1 - alpha, df)
+bj < aj  t < c  qt(alpha, df) (<0)
+bj != aj |t| > c  qt(1-alpha/2, df)
+
+# r skills 
+lm()
+log()
+exp()
+mean()
+sd()
+nrow()
+summary(reg)$r.squared
+reg$coefficients[2]
+reg$residuals
+sst = sum((x - mean(x))^2)
+s = summary(reg)$coefficients 
+s[2,3] is [row, column]
+reg$df.residual
+qt() for critical values, pt() for p-values, confint() 
+
